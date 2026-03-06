@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Starlight Diner - Santa Cruz Locals Only</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=VT323&display=swap');
+
+        :root {
+            --pastel-pink: #ffb6c1;
+            --pastel-mint: #a8e6cf;
+            --pastel-yellow: #ffeb99;
+            --pastel-purple: #dcd3ff;
+            --neon-pink: #ff66a3;
+            --dark-text: #4a4a4a;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            font-family: 'VT323', monospace;
+            background-color: var(--pastel-pink);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--dark-text);
+        }
+
+        /* Perspective Diner Booth Background */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: 
+                linear-gradient(to bottom, transparent 40%, rgba(255,255,255,0.8) 40%, white 55%, transparent 55%),
+                linear-gradient(90deg, transparent 60%, var(--pastel-yellow) 60%),
+                linear-gradient(to right, #e0a3c4 0%, #e0a3c4 25%, transparent 25%),
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 15px,
+                    var(--pastel-mint) 15px,
+                    var(--pastel-mint) 30px
+                ) 0% 0% / 100px 100px,
+                #fffbe0; 
+            filter: blur(1px);
+            opacity: 0.9;
+            z-index: -1;
+        }
+
+        #app-container {
+            background-color: var(--pastel-yellow);
+            border: 4px solid var(--neon-pink);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 550px;
+            padding: 30px;
+            box-shadow: 10px 10px 0px var(--pastel-purple);
+            text-align: center;
+            position: relative;
+            min-height: 520px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Pacifico', cursive;
+            color: var(--neon-pink);
+            margin-top: 0;
+            text-shadow: 2px 2px 0px white;
+            font-size: 2.8em;
+            line-height: 1.1;
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            color: var(--dark-text);
+            margin-bottom: 20px;
+            margin-top: -10px;
+        }
+
+        /* Waitress Animation Logic */
+        #waitress-area {
+            font-size: 4.5em;
+            margin: 20px 0;
+            position: relative;
+            transform: translateX(-150vw); /* Default position is off-screen to the left */
+            transition: transform 1.5s ease-in-out;
+            will-change: transform;
+        }
+
+        /* State Classes */
+        .at-table { transform: translateX(0px) !important; }
+        .in-kitchen { transform: translateX(150vw) !important; }
+
+        .speech-bubble {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            position: relative;
+            margin-bottom: 25px;
+            border: 2px solid var(--pastel-purple);
+            font-size: 1.3em;
+            box-shadow: 4px 4px 0px var(--pastel-mint);
+            min-height: 80px;
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            margin-left: -12px;
+            border-width: 12px 12px 0;
+            border-style: solid;
+            border-color: white transparent transparent transparent;
+        }
+
+        .btn-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        button {
+            background-color: var(--pastel-purple);
+            border: 2px solid var(--dark-text);
+            color: var(--dark-text);
+            padding: 14px 22px;
+            font-size: 1.3em;
+            font-family: inherit;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: transform 0.1s, background-color 0.2s, box-shadow 0.2s;
+            box-shadow: 5px 5px 0px var(--dark-text);
+        }
+
+        button:hover {
+            background-color: var(--pastel-mint);
+            transform: translate(-3px, -3px);
+            box-shadow: 8px 8px 0px var(--dark-text);
+        }
+
+        button:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px var(--dark-text);
+        }
+
+        .plate {
+            background: white;
+            border-radius: 50%;
+            width: 230px;
+            height: 230px;
+            margin: 0 auto;
+            border: 6px solid var(--pastel-mint);
+            box-shadow: inset 0 0 15px #ccc, 0 0 15px rgba(255, 102, 163, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-decoration: none;
+            color: inherit;
+            animation: serve 0.8s ease-out;
+            cursor: pointer;
+        }
+        
+        .plate-text {
+            font-family: 'Pacifico', cursive;
+            font-size: 1.6em;
+            color: var(--neon-pink);
+            line-height: 1.2;
+            padding: 0 15px;
+            text-align: center;
+        }
+
+        .plate:hover {
+            transform: scale(1.08);
+            background: var(--pastel-yellow);
+        }
+
+        @keyframes serve {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <h1>Starlight Diner</h1>
+        <div class="subtitle">Santa Cruz County Locals Only</div>
+        
+        <div id="dialogue" class="speech-bubble">
+            *Pop!* Chew, chew... Hey sugar. Welcome to Starlight! We're only serving up local SC County spots today. First things first, what area are you in?
+        </div>
+
+        <div id="waitress-area">
+            🛼👱‍♀️🫧
+        </div>
+
+        <div id="controls"></div>
+    </div>
+
+    <script>
+        const restaurantDb = [
+            { name: "Burger.", url: "https://burgerlovesbeer.com/", tags: ["North County", "Counter Service", "Outdoor Patio", "Beer & Wine", "Under $20 pp"] },
+            { name: "Lillian's Italian Kitchen", url: "https://www.lilliansitaliankitchen.com/", tags: ["North County", "Table Service", "Indoor Seating", "Beer & Wine", "Splurge"] },
+            { name: "Hula's Island Grill", url: "https://www.hulastiki.com/", tags: ["North County", "Table Service", "Indoor Seating", "Full Bar", "Splurge"] },
+            { name: "Pizzeria Avanti", url: "https://pizzeriaavanti.net/", tags: ["North County", "Table Service", "Indoor Seating", "Beer & Wine", "Under $20 pp"] },
+            { name: "Steamer Lane Supply", url: "https://www.steamerlanesupply.com/", tags: ["North County", "Counter Service", "Outdoor Patio", "Beer & Wine", "Under $20 pp"] },
+            { name: "Oswald", url: "https://oswaldrestaurant.com/", tags: ["North County", "Table Service", "Indoor Seating", "Full Bar", "Splurge"] },
+            { name: "Betty Burgers", url: "https://bettyburgers.com/", tags: ["North County", "Counter Service", "Outdoor Patio", "Beer & Wine", "Under $20 pp"] },
+            { name: "Pono Hawaiian Grill", url: "https://www.ponohawaiiangrill.com/", tags: ["North County", "Counter Service", "Outdoor Patio", "Full Bar", "Under $20 pp"] },
+            { name: "West End Tap & Kitchen", url: "https://www.westendtap.com/", tags: ["North County", "Table Service", "Outdoor Patio", "Beer & Wine", "Splurge"] },
+            { name: "Sawasdee Thai Cuisine", url: "https://sawasdeesoquel.com/", tags: ["North County", "Table Service", "Indoor Seating", "Beer & Wine", "Under $20 pp"] },
+            
+            { name: "Shadowbrook Restaurant", url: "https://www.shadowbrook-capitola.com/", tags: ["South County", "Table Service", "Indoor Seating", "Full Bar", "Splurge"] },
+            { name: "Mentone", url: "https://www.mentonerestaurant.com/", tags: ["South County", "Table Service", "Outdoor Patio", "Full Bar", "Splurge"] },
+            { name: "Jalisco's Restaurant", url: "https://jaliscoswatsonville.com/", tags: ["South County", "Table Service", "Indoor Seating", "Full Bar", "Under $20 pp"] },
+            { name: "Corralitos Pizza", url: "https://www.corralitospizza.com/", tags: ["South County", "Counter Service", "Outdoor Patio", "Beer & Wine", "Under $20 pp"] },
+            { name: "The Fish House", url: "https://www.watsonvillefishhouse.com/", tags: ["South County", "Table Service", "Indoor Seating", "Full Bar", "Splurge"] },
+            { name: "Gayle's Bakery", url: "https://www.gaylesbakery.com/", tags: ["South County", "Counter Service", "Outdoor Patio", "Beer & Wine", "Under $20 pp"] },
+            { name: "Sanderlings at Seascape", url: "https://www.seascaperesort.com/dining", tags: ["South County", "Table Service", "Outdoor Patio", "Full Bar", "Splurge"] },
+            { name: "Paradise Beach Grille", url: "https://paradisebeachgrille.com/", tags: ["South County", "Table Service", "Outdoor Patio", "Full Bar", "Splurge"] },
+            { name: "Carpo's", url: "https://carposrestaurant.com/", tags: ["South County", "Counter Service", "Outdoor Patio", "Beer & Wine", "Under $20 pp"] },
+            { name: "El Palomar", url: "https://elpalomarcruz.com/", tags: ["South County", "Table Service", "Indoor Seating", "Full Bar", "Under $20 pp"] }
+        ];
+
+        let preferences = [];
+        let currentQuestion = 0;
+
+        const questions = [
+            { dialogue: "Got it! Now, are you lookin' to order at the counter, or do you want full table service?", optA: "Counter Service", optB: "Table Service" },
+            { dialogue: "Noted! *snap* Catch some rays on an outdoor patio, or chill with indoor seating?", optA: "Outdoor Patio", optB: "Indoor Seating" },
+            { dialogue: "Cool, cool. Drink-wise... just beer and wine, or are we talkin' a full bar?", optA: "Beer & Wine", optB: "Full Bar" },
+            { dialogue: "Last one, hun. Keep it under 20 bucks a head, or are we splurging tonight?", optA: "Under $20 pp", optB: "Splurge" }
+        ];
+
+        const dialogueEl = document.getElementById("dialogue");
+        const controlsEl = document.getElementById("controls");
+        const waitressEl = document.getElementById("waitress-area");
+
+        function startEntranceAnimation() {
+            preferences = [];
+            currentQuestion = 0;
+            dialogueEl.innerHTML = "*Pop!* Chew, chew... Hey sugar. Welcome to Starlight! We're only serving up local SC County spots today. First things first, what area are you in?";
+            controlsEl.innerHTML = "";
+            
+            // Waitress starts off-screen (default CSS)
+            waitressEl.className = ""; 
+            waitressEl.innerHTML = "🛼💨";
+
+            // Tiny delay to ensure browser registers starting position
+            setTimeout(() => {
+                waitressEl.className = "at-table"; 
+                
+                // When she reaches the table (1.5s), change emoji and show buttons
+                setTimeout(() => {
+                    waitressEl.innerHTML = "🛼👱‍♀️🫧";
+                    controlsEl.innerHTML = `
+                        <div class="btn-container">
+                            <button onclick="answerQuestion('North County')">North County (Santa Cruz/Scotts Valley)</button>
+                            <button onclick="answerQuestion('South County')">South County (Capitola/Aptos/Watsonville)</button>
+                        </div>
+                    `;
+                }, 1500);
+            }, 50);
+        }
+
+        function loadQuestion() {
+            if (currentQuestion < questions.length) {
+                const q = questions[currentQuestion];
+                dialogueEl.innerHTML = q.dialogue;
+                waitressEl.innerHTML = "🛼👱‍♀️📝"; 
+                
+                controlsEl.innerHTML = `
+                    <div class="btn-container">
+                        <button onclick='answerQuestion("${q.optA}")'>${q.optA}</button>
+                        <button onclick='answerQuestion("${q.optB}")'>${q.optB}</button>
+                    </div>
+                `;
+            } else {
+                serveRecommendation();
+            }
+        }
+
+        function answerQuestion(answer) {
+            preferences.push(answer);
+            if (preferences.length === 1) {
+                loadQuestion();
+            } else {
+                currentQuestion++;
+                loadQuestion();
+            }
+        }
+
+        function findBestRestaurant() {
+            let bestMatches = [];
+            let highestScore = -1;
+
+            restaurantDb.forEach(restaurant => {
+                let score = 0;
+                if (restaurant.tags.includes(preferences[0])) { score += 5; }
+                
+                for (let i = 1; i < preferences.length; i++) {
+                    if (restaurant.tags.includes(preferences[i])) { score++; }
+                }
+
+                if (score > highestScore) {
+                    highestScore = score;
+                    bestMatches = [restaurant]; 
+                } else if (score === highestScore) {
+                    bestMatches.push(restaurant); 
+                }
+            });
+
+            const randomPick = Math.floor(Math.random() * bestMatches.length);
+            return bestMatches[randomPick];
+        }
+
+        function serveRecommendation() {
+            dialogueEl.innerHTML = "Alright sugar, I got your order! Let me skate over to the kitchen counter and see what the chef recommends. Be right back! *Pop!*";
+            controlsEl.innerHTML = "";
+            
+            // Skate away to the right
+            waitressEl.innerHTML = "🛼💨";
+            waitressEl.className = "in-kitchen";
+
+            setTimeout(() => {
+                const recommendation = findBestRestaurant();
+
+                // Turn off transition to snap her to the left silently
+                waitressEl.style.transition = "none";
+                waitressEl.className = ""; 
+
+                setTimeout(() => {
+                    // Turn transition back on and skate in
+                    waitressEl.style.transition = "transform 1.5s ease-in-out";
+                    waitressEl.innerHTML = "🍽️👱‍♀️🛼";
+                    waitressEl.className = "at-table";
+                    
+                    dialogueEl.innerHTML = `Order up! Based on what you told me, I think you're gonna love this spot. Click the plate!`;
+                    
+                    controlsEl.innerHTML = `
+                        <a href="${recommendation.url}" target="_blank" class="plate">
+                            <span class="plate-text">${recommendation.name}</span>
+                            <br>
+                            <span style="font-size: 0.8em; color: var(--dark-text); font-family: 'VT323', monospace;">Click to visit website</span>
+                        </a>
+                        <br>
+                        <button onclick="startEntranceAnimation()" style="margin-top: 15px; background-color: white;">Send it back! (Try Again)</button>
+                    `;
+                }, 50); 
+            }, 2000); 
+        }
+
+        // FIRE IMMEDIATELY (Bypasses window.onload entirely)
+        startEntranceAnimation();
+    </script>
+</body>
+</html>
